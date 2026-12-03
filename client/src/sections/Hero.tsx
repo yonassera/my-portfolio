@@ -58,7 +58,7 @@ export default function Hero() {
       className="relative flex min-h-dvh flex-col justify-start overflow-hidden pt-32 pb-12 sm:pt-44 sm:pb-16"
       aria-label="Introduction"
     >
-      <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
+      <div className="dot-grid pointer-events-none absolute inset-0 mask-[radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           {/* text */}
@@ -148,7 +148,7 @@ export default function Hero() {
 
           {/* profile card */}
           <div className="animate-fade-up stagger-2 mx-auto w-full max-w-[370px] lg:mx-0 lg:justify-self-end">
-            <div className="rounded-t-[16px] bg-gradient-to-br">
+            <div className="rounded-t-2xl bg-linear-to-br">
               <div className="overflow-hidden rounded-t-[23px] bg-white ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10">
                 {photoUrl ? (
                   <img

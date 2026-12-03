@@ -1407,7 +1407,7 @@ export default function Admin() {
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl dark:bg-amber-400 dark:text-zinc-950">
+        <div className="fixed bottom-6 left-1/2 z-90 flex -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl dark:bg-amber-400 dark:text-zinc-950">
           <Check className="h-4 w-4" /> {toast}
         </div>
       )}
