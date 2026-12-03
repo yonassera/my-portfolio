@@ -73,7 +73,7 @@ export default function AdminLogin() {
         </div>
 
         <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-xl shadow-zinc-200/50 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/40">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-emerald-400 dark:bg-emerald-400 dark:text-zinc-950">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-900 text-amber-400 dark:bg-amber-400 dark:text-zinc-950">
             <Lock className="h-5 w-5" />
           </div>
           <h1 className="mt-4 text-center text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
@@ -114,7 +114,7 @@ export default function AdminLogin() {
             <button
               type="submit"
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 disabled:opacity-60 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700 disabled:opacity-60 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
             >
               {busy ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

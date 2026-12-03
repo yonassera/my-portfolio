@@ -17,7 +17,7 @@ export function SectionHeading({
 }) {
   return (
     <div className="reveal mb-10 max-w-2xl sm:mb-12">
-      <p className="font-mono text-xs font-medium tracking-widest text-emerald-600 uppercase dark:text-emerald-400">
+      <p className="font-mono text-xs font-medium tracking-widest text-amber-600 uppercase dark:text-amber-400">
         <span className="text-zinc-400 dark:text-zinc-600">{index}.</span>{" "}
         {eyebrow}
       </p>
@@ -94,7 +94,7 @@ export function ButtonLink({
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]",
         variant === "primary" &&
-          "bg-zinc-900 text-white shadow-sm hover:bg-zinc-700 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300",
+          "bg-zinc-900 text-white shadow-sm hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300",
         variant === "secondary" &&
           "border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800",
         variant === "ghost" &&
@@ -114,7 +114,7 @@ export function LoadingState({ label = "Loading…" }: { label?: string }) {
       className="flex items-center justify-center gap-3 py-16 text-sm text-zinc-500 dark:text-zinc-400"
       role="status"
     >
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-300 border-t-emerald-500 dark:border-zinc-700 dark:border-t-emerald-400" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-zinc-300 border-t-amber-400 dark:border-zinc-700 dark:border-t-amber-400" />
       {label}
     </div>
   );
@@ -259,4 +259,4 @@ export function Field({
 }
 
 export const inputCls =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-emerald-400";
+  "w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500 dark:focus:border-amber-400";

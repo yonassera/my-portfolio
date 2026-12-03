@@ -32,7 +32,6 @@ const DEFAULTS = {
   contactDescription:
     "My inbox is always open — internships, junior roles, collaborations, or just a good conversation about software.",
   footerMessage: "Thanks for visiting — let’s build something together.",
-  footerTagline: "Designed & built with ♥ — no templates, no shortcuts.",
 };
 
 const profileSchema = new mongoose.Schema(
@@ -64,7 +63,6 @@ const profileSchema = new mongoose.Schema(
     contactTitle: { type: String, default: DEFAULTS.contactTitle },
     contactDescription: { type: String, default: DEFAULTS.contactDescription },
     footerMessage: { type: String, default: DEFAULTS.footerMessage },
-    footerTagline: { type: String, default: DEFAULTS.footerTagline },
   },
   { timestamps: true },
 );

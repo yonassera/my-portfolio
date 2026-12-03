@@ -5,6 +5,7 @@ import { GithubIcon, LinkedinIcon, TelegramIcon } from "../components/icons";
 import { usePortfolio } from "../context/DataContext";
 import { api, ApiError } from "../lib/api";
 import { cn } from "../utils/cn";
+import { normalizeExternalUrl } from "../utils/url";
 
 export default function Contact() {
   const { profile } = usePortfolio();
@@ -73,29 +74,18 @@ export default function Contact() {
     }
   };
 
+  const telegramHref = normalizeExternalUrl(
+    profile?.socials.telegram,
+    "telegram",
+  );
+
   const socials = [
-    profile?.socials.email
-      ? {
-          label: "Email",
-          value: profile.socials.email,
-          href: `mailto:${profile.socials.email}`,
-          Icon: Mail,
-        }
-      : null,
     profile?.socials.linkedin
       ? {
           label: "LinkedIn",
           value: "LinkedIn",
-          href: profile.socials.linkedin,
+          href: normalizeExternalUrl(profile.socials.linkedin, "linkedin"),
           Icon: LinkedinIcon,
-        }
-      : null,
-    profile?.socials.telegram
-      ? {
-          label: "Telegram",
-          value: "Telegram",
-          href: profile.socials.telegram,
-          Icon: TelegramIcon,
         }
       : null,
     profile?.socials.github
@@ -104,7 +94,7 @@ export default function Contact() {
           value: profile.githubUsername
             ? `@${profile.githubUsername}`
             : "GitHub",
-          href: profile.socials.github,
+          href: normalizeExternalUrl(profile.socials.github, "github"),
           Icon: GithubIcon,
         }
       : null,
@@ -132,47 +122,81 @@ export default function Contact() {
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           {/* channels */}
           <div className="space-y-3">
+            {telegramHref && (
+              <a
+                href={telegramHref}
+                target="_blank"
+                rel="noreferrer"
+                className="reveal group block rounded-xl border border-amber-500/30 bg-white p-5 transition hover:-translate-y-0.5 hover:border-amber-500/60 hover:shadow-md dark:border-amber-500/25 dark:bg-zinc-900 dark:hover:border-amber-500/50"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-mono text-[11px] font-medium tracking-widest text-amber-600 uppercase dark:text-amber-400">
+                      Fastest reply
+                    </p>
+                    <p className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-50">
+                      Telegram
+                    </p>
+                    <p className="mt-0.5 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
+                      Message me directly on Telegram →
+                    </p>
+                  </div>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition group-hover:bg-amber-500/20 dark:text-amber-400">
+                    <TelegramIcon className="h-5 w-5" />
+                  </span>
+                </div>
+              </a>
+            )}
             {profile?.socials.email && (
-              <div className="reveal rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-                <p className="font-mono text-[11px] font-medium tracking-widest text-zinc-400 uppercase">
-                  Fastest reply
-                </p>
-                <p className="mt-1 text-lg font-bold text-zinc-900 dark:text-zinc-50">
-                  {profile.socials.email}
-                </p>
-                <button
-                  onClick={copyEmail}
-                  className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700 hover:text-emerald-600 dark:text-emerald-400"
-                >
-                  <Copy className="h-3.5 w-3.5" />{" "}
-                  {copied ? "Copied!" : "Copy email"}
-                </button>
+              <div className="reveal rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex items-center justify-between gap-3">
+                  <a
+                    href={`mailto:${profile.socials.email}`}
+                    className="group flex min-w-0 items-center gap-4"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-amber-400">
+                      <Mail className="h-[18px] w-[18px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[11px] font-medium tracking-widest text-zinc-400 uppercase">
+                        Email
+                      </span>
+                      <span className="block truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                        {profile.socials.email}
+                      </span>
+                    </span>
+                  </a>
+                  <button
+                    onClick={copyEmail}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-semibold text-amber-600 transition hover:bg-amber-500/10 dark:border-zinc-700 dark:text-amber-400"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    {copied ? "Copied!" : "Copy"}
+                  </button>
+                </div>
               </div>
             )}
-            {socials
-              .filter((s) => s.label !== "Email")
-              .map(({ label, value, href, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="reveal group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-500/30 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-emerald-500/15 group-hover:text-emerald-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-emerald-400">
-                    <Icon className="h-[18px] w-[18px]" />
+            {socials.map(({ label, value, href, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                className="reveal group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-amber-500/30 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-amber-400">
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span>
+                  <span className="block text-[11px] font-medium tracking-widest text-zinc-400 uppercase">
+                    {label}
                   </span>
-                  <span>
-                    <span className="block text-[11px] font-medium tracking-widest text-zinc-400 uppercase">
-                      {label}
-                    </span>
-                    <span className="block text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                      {value}
-                    </span>
+                  <span className="block text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    {value}
                   </span>
-                </a>
-              ))}
-           
+                </span>
+              </a>
+            ))}
           </div>
 
           {/* form */}
@@ -183,7 +207,7 @@ export default function Contact() {
           >
             {status === "sent" ? (
               <div className="flex h-full min-h-72 flex-col items-center justify-center py-10 text-center">
-                <CheckCircle2 className="h-12 w-12 text-emerald-500" />
+                <CheckCircle2 className="h-12 w-12 text-amber-400" />
                 <h3 className="mt-4 text-xl font-bold text-zinc-900 dark:text-zinc-50">
                   Message sent
                 </h3>
@@ -250,7 +274,7 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-8 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-8 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
                 >
                   {status === "sending" ? (
                     <>

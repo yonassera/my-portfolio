@@ -60,7 +60,7 @@ export default function Skills() {
                   style={{ transitionDelay: `${(i % 3) * 40}ms` }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3 className="font-bold text-zinc-900 dark:text-zinc-50">
@@ -71,7 +71,7 @@ export default function Skills() {
                     {grouped[cat].map((s) => (
                       <span
                         key={s._id}
-                        className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[13px] font-medium text-zinc-700 transition hover:border-emerald-500/40 hover:bg-emerald-500/5 hover:text-emerald-700 dark:border-zinc-700/70 dark:bg-zinc-800/50 dark:text-zinc-200 dark:hover:text-emerald-300"
+                        className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[13px] font-medium text-zinc-700 transition hover:border-amber-500/40 hover:bg-amber-500/5 hover:text-amber-700 dark:border-zinc-700/70 dark:bg-zinc-800/50 dark:text-zinc-200 dark:hover:text-amber-300"
                       >
                         {s.name}
                       </span>

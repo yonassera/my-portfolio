@@ -1,5 +1,7 @@
 import Message from "../models/Message.js";
+import Profile from "../models/Profile.js";
 import { parse, messageSchema } from "../utils/validate.js";
+import { sendContactEmail } from "../utils/mailer.js";
 
 export async function submit(req, res) {
   if (req.body.company) {
@@ -13,6 +15,16 @@ export async function submit(req, res) {
     subject: data.subject,
     message: data.message,
   });
+
+  // Deliver to owner's email (non-blocking for DB persistence, but logged if it fails)
+  try {
+    const profile = await Profile.getSingleton();
+    const targetEmail = profile?.socials?.email || undefined;
+    await sendContactEmail(data, targetEmail);
+  } catch (err) {
+    console.error("[mailer] Failed to send contact email:", err.message);
+  }
+
   res.status(201).json({ ok: true, id: msg._id });
 }
 

@@ -11,14 +11,14 @@ if (!MONGO_URI) { console.error('MONGODB_URI not set'); process.exit(1); }
 await mongoose.connect(MONGO_URI);
 const db = mongoose.connection.db;
 
-const toDrop = ['experiences', 'achievements', 'learningitems'];
-for (const col of toDrop) {
-  const exists = await db.listCollections({ name: col }).hasNext();
-  if (exists) {
-    await db.dropCollection(col);
-    console.log(`Dropped: ${col}`);
+const KEEP = new Set(['profiles', 'projects', 'skills', 'messages']);
+const cols = await db.listCollections().toArray();
+for (const { name } of cols) {
+  if (!KEEP.has(name) && !name.startsWith('system.')) {
+    await db.dropCollection(name);
+    console.log(`Dropped unused collection: ${name}`);
   } else {
-    console.log(`Not found (skipped): ${col}`);
+    console.log(`Kept: ${name}`);
   }
 }
 

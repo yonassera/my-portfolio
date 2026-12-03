@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { cn } from "../utils/cn";
 import { useTheme } from "../context/ThemeContext";
 import { usePortfolio } from "../context/DataContext";
 import { GithubIcon, LinkedinIcon } from "./icons";
+import { normalizeExternalUrl } from "../utils/url";
 
 const LINKS = [
   { id: "home", label: "Home" },
@@ -21,6 +22,30 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+
+  // Two-letter logo mark: prefer a 2+ char monogram, else derive initials
+  // from the brand name ("yonas.sera" -> "YS"), else from the full name.
+  const markSource = profile?.brandName || profile?.name || "yonas.sera";
+  const brandInitials = markSource
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+  const name = profile?.name ?? "";
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+  const logoMark =
+    (profile?.monogram && profile.monogram.trim().length >= 2
+      ? profile.monogram.trim().slice(0, 2).toUpperCase()
+      : "") ||
+    brandInitials ||
+    initials ||
+    "YS";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -83,14 +108,12 @@ export default function Navbar() {
           className="group flex items-center gap-2.5"
           aria-label="Go to home"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 font-mono text-[13px] font-bold text-emerald-400 transition group-hover:bg-zinc-700 dark:bg-emerald-400 dark:text-zinc-950 dark:group-hover:bg-emerald-300">
-            {"<>"}
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-900 font-mono text-[13px] font-bold tracking-tight text-amber-400 transition group-hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:group-hover:bg-amber-300">
+            {logoMark}
           </span>
           <span className="font-mono text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
             yonas
-            <span className="text-emerald-600 dark:text-emerald-400">
-              .sera
-            </span>
+            <span className="text-amber-600 dark:text-amber-400">.sera</span>
           </span>
         </button>
 
@@ -116,7 +139,7 @@ export default function Navbar() {
           {/* GitHub */}
           {profile?.socials.github && (
             <a
-              href={profile.socials.github}
+              href={normalizeExternalUrl(profile.socials.github, "github")}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub"
@@ -128,7 +151,7 @@ export default function Navbar() {
           {/* LinkedIn */}
           {profile?.socials.linkedin && (
             <a
-              href={profile.socials.linkedin}
+              href={normalizeExternalUrl(profile.socials.linkedin, "linkedin")}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn"

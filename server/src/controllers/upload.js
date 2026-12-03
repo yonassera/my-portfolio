@@ -5,7 +5,8 @@ import { randomUUID } from 'crypto';
 import { saveFile } from '../utils/storage.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOADS_DIR = path.resolve(__dirname, '../../uploads');
+const IMAGES_DIR = path.resolve(__dirname, '../../public/images');
+const CV_DIR = path.resolve(__dirname, '../../public/cv');
 
 const IMAGE_EXT_WHITELIST = {
   'image/jpeg': '.jpg',
@@ -24,10 +25,10 @@ export async function uploadImage(req, res) {
     return res.status(413).json({ error: 'Image must be under 5 MB' });
   }
   const filename = `${randomUUID()}${ext}`;
-  const result = await saveFile(req.file.buffer, filename, 'image');
+  const result = await saveFile(req.file.buffer, filename, 'image', 'images');
   if (!result.public) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    fs.writeFileSync(path.join(UPLOADS_DIR, filename), req.file.buffer);
+    fs.mkdirSync(IMAGES_DIR, { recursive: true });
+    fs.writeFileSync(path.join(IMAGES_DIR, filename), req.file.buffer);
   }
   res.status(201).json({ url: result.url });
 }
@@ -41,10 +42,10 @@ export async function uploadCv(req, res) {
     return res.status(413).json({ error: 'CV PDF must be under 10 MB' });
   }
   const filename = `cv-${randomUUID()}.pdf`;
-  const result = await saveFile(req.file.buffer, filename, 'raw');
+  const result = await saveFile(req.file.buffer, filename, 'raw', 'cv');
   if (!result.public) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-    fs.writeFileSync(path.join(UPLOADS_DIR, filename), req.file.buffer);
+    fs.mkdirSync(CV_DIR, { recursive: true });
+    fs.writeFileSync(path.join(CV_DIR, filename), req.file.buffer);
   }
   res.status(201).json({ url: result.url });
 }

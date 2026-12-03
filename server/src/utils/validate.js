@@ -21,8 +21,40 @@ const urlOrPath = z
   .max(500)
   .refine(
     (v) => v === "" || v.startsWith("/") || /^https?:\/\/.+/i.test(v),
-    "Must be a valid http(s) URL or /uploads path",
+    "Must be a valid http(s) URL or relative path",
   );
+
+function normalizeSocialUrl(raw, platform) {
+  const v = (raw ?? "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (v.startsWith("//")) return `https:${v}`;
+  if (platform === "telegram" && v.startsWith("@")) {
+    return `https://t.me/${v.slice(1)}`;
+  }
+  return `https://${v.replace(/^\/+/, "")}`;
+}
+
+const socialUrl = (platform) =>
+  z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .or(z.literal(""))
+    .transform((v) => normalizeSocialUrl(v, platform))
+    .refine(
+      (v) => {
+        if (v === "") return true;
+        try {
+          const parsed = new URL(v);
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      `Must be a valid ${platform} URL`,
+    );
 
 const optionalStr = (max = 3000) =>
   z.string().trim().max(max).optional().or(z.literal(""));
@@ -62,9 +94,9 @@ export const profileSchema = z.object({
   githubUsername: optionalStr(60),
   socials: z
     .object({
-      github: optionalStr(200),
-      linkedin: optionalStr(200),
-      telegram: optionalStr(200),
+      github: socialUrl("github"),
+      linkedin: socialUrl("linkedin"),
+      telegram: socialUrl("telegram"),
       email: z.string().trim().email().max(200).optional().or(z.literal("")),
     })
     .default({ github: "", linkedin: "", telegram: "", email: "" }),
@@ -78,7 +110,6 @@ export const profileSchema = z.object({
   contactTitle: optionalStr(120),
   contactDescription: optionalStr(500),
   footerMessage: optionalStr(200),
-  footerTagline: optionalStr(200),
 });
 
 export const messageSchema = z

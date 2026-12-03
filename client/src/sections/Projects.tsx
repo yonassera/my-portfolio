@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import {
   EmptyState,
@@ -10,6 +10,7 @@ import {
 import { GithubIcon } from "../components/icons";
 import { usePortfolio } from "../context/DataContext";
 import { cn } from "../utils/cn";
+import { normalizeExternalUrl } from "../utils/url";
 import type { Project } from "../lib/types";
 
 const FILTERS = ["All", "Featured"] as const;
@@ -66,7 +67,7 @@ function ProjectCard({ project }: { project: Project }) {
         <div className="mt-4 flex items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
           {project.githubUrl ? (
             <a
-              href={project.githubUrl}
+              href={normalizeExternalUrl(project.githubUrl, "github")}
               target="_blank"
               rel="noreferrer"
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-[13px] font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
@@ -80,10 +81,10 @@ function ProjectCard({ project }: { project: Project }) {
           )}
           {project.demoUrl ? (
             <a
-              href={project.demoUrl}
+              href={normalizeExternalUrl(project.demoUrl)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
             >
               Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
@@ -101,6 +102,7 @@ function ProjectCard({ project }: { project: Project }) {
 export default function Projects() {
   const { projects, loading } = usePortfolio();
   const [filter, setFilter] = useState<Filter>("All");
+  const [hasOverflow, setHasOverflow] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Build dynamic category filters from actual data
@@ -116,6 +118,28 @@ export default function Projects() {
     if (filter === "Featured") return projects.filter((p) => p.featured);
     return projects.filter((p) => p.category === filter);
   }, [projects, filter]);
+
+  const checkOverflow = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) {
+      setHasOverflow(false);
+      return;
+    }
+    setHasOverflow(el.scrollWidth > el.clientWidth + 2);
+  }, []);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(checkOverflow);
+    const el = trackRef.current;
+    const ro = el ? new ResizeObserver(checkOverflow) : null;
+    if (el && ro) ro.observe(el);
+    window.addEventListener("resize", checkOverflow);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", checkOverflow);
+    };
+  }, [filtered, checkOverflow]);
 
   const scrollBy = (dir: 1 | -1) => {
     trackRef.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
@@ -149,7 +173,7 @@ export default function Projects() {
               className={cn(
                 "shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold transition",
                 filter === f
-                  ? "bg-zinc-900 text-white dark:bg-emerald-400 dark:text-zinc-950"
+                  ? "bg-zinc-900 text-white dark:bg-amber-400 dark:text-zinc-950"
                   : "border border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400",
               )}
             >
@@ -166,14 +190,16 @@ export default function Projects() {
             hint="Try a different category."
           />
         ) : (
-          <div className="relative flex items-center gap-2">
-            <button
-              onClick={() => scrollBy(-1)}
-              aria-label="Scroll projects left"
-              className="hidden shrink-0 rounded-full border border-zinc-300 bg-white p-2.5 text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+          <div className="relative flex items-center gap-5 sm:gap-6">
+            {hasOverflow && (
+              <button
+                onClick={() => scrollBy(-1)}
+                aria-label="Scroll projects left"
+                className="hidden h-28 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-600 shadow-sm transition hover:border-amber-500/50 hover:text-amber-600 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-amber-400/50 dark:hover:text-amber-400"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+            )}
             <div
               ref={trackRef}
               className="reveal flex flex-1 snap-x snap-mandatory gap-5 overflow-x-auto pt-1 pb-4 no-scrollbar"
@@ -182,13 +208,15 @@ export default function Projects() {
                 <ProjectCard key={p._id} project={p} />
               ))}
             </div>
-            <button
-              onClick={() => scrollBy(1)}
-              aria-label="Scroll projects right"
-              className="hidden shrink-0 rounded-full border border-zinc-300 bg-white p-2.5 text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            {hasOverflow && (
+              <button
+                onClick={() => scrollBy(1)}
+                aria-label="Scroll projects right"
+                className="hidden h-28 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-600 shadow-sm transition hover:border-amber-500/50 hover:text-amber-600 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-amber-400/50 dark:hover:text-amber-400"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            )}
           </div>
         )}
 

@@ -29,7 +29,6 @@ export interface Profile {
   contactTitle: string;
   contactDescription: string;
   footerMessage: string;
-  footerTagline: string;
 }
 
 export interface Project {

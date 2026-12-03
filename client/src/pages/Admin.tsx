@@ -6,6 +6,7 @@ import {
   ArrowUp,
   Check,
   Eye,
+  FileText,
   FolderKanban,
   ImagePlus,
   Inbox,
@@ -20,8 +21,8 @@ import {
   Star,
   Sun,
   Trash2,
+  Upload,
   User,
-  ExternalLink,
 } from "lucide-react";
 import {
   Field,
@@ -33,9 +34,10 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { usePortfolio } from "../context/DataContext";
-import { api, ApiError } from "../lib/api";
+import { api } from "../lib/api";
 import type { ContactMessage, Profile, Project, Skill } from "../lib/types";
 import { cn } from "../utils/cn";
+import { normalizeExternalUrl } from "../utils/url";
 
 type Tab = "overview" | "projects" | "skills" | "profile" | "messages";
 
@@ -273,7 +275,7 @@ function ProjectForm({
           onChange={(e) =>
             setForm((f) => ({ ...f, featured: e.target.checked }))
           }
-          className="h-4 w-4 accent-emerald-500"
+          className="h-4 w-4 accent-amber-500"
         />
         <Star className="h-4 w-4 text-amber-500" /> Featured project
       </label>
@@ -292,7 +294,7 @@ function ProjectForm({
         <button
           onClick={save}
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 dark:bg-emerald-400 dark:text-zinc-950"
+          className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-60 dark:bg-amber-400 dark:text-zinc-950"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}{" "}
           {initial ? "Save changes" : "Add project"}
@@ -434,7 +436,7 @@ function SkillsManager({ onChanged }: { onChanged: () => void }) {
           <button
             onClick={addCategory}
             disabled={busy || !newCat.trim()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-emerald-400 dark:text-zinc-950"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-amber-400 dark:text-zinc-950"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -480,7 +482,7 @@ function SkillsManager({ onChanged }: { onChanged: () => void }) {
           <button
             onClick={addSkill}
             disabled={busy || !newSkill.name.trim()}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-emerald-400 dark:text-zinc-950"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-amber-400 dark:text-zinc-950"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -553,7 +555,7 @@ function CategoryCard({
                 onRename(name);
                 setEditing(false);
               }}
-              className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-semibold text-white"
+              className="rounded-lg bg-amber-500 px-3 py-1 text-xs font-semibold text-white"
             >
               Save
             </button>
@@ -609,6 +611,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadingCv, setUploadingCv] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
@@ -643,11 +646,35 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
     }
   };
 
+  const onCvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError("");
+    setUploadingCv(true);
+    try {
+      const { url } = await api.uploadCv(file);
+      setForm((f) => ({ ...f, cvUrl: url }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "CV upload failed");
+    } finally {
+      setUploadingCv(false);
+    }
+  };
+
   const save = async () => {
     setError("");
     setBusy(true);
     try {
-      await api.updateProfile(form);
+      const payload: Partial<Profile> = {
+        ...form,
+        socials: {
+          github: normalizeExternalUrl(form.socials?.github, "github"),
+          linkedin: normalizeExternalUrl(form.socials?.linkedin, "linkedin"),
+          telegram: normalizeExternalUrl(form.socials?.telegram, "telegram"),
+          email: (form.socials?.email ?? "").trim(),
+        },
+      };
+      await api.updateProfile(payload);
       await refresh();
       onChanged();
       setSaved(true);
@@ -706,14 +733,6 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
               onChange={set("githubUsername")}
             />
           </Field>
-          <Field label="CV / resume URL">
-            <input
-              className={inputCls}
-              value={form.cvUrl ?? ""}
-              onChange={set("cvUrl")}
-              placeholder="https://…/my-cv.pdf"
-            />
-          </Field>
         </div>
         <div className="mt-4 space-y-4">
           <Field label="Hero intro (1–2 sentences shown below your name)">
@@ -724,22 +743,53 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
               onChange={set("heroIntro")}
             />
           </Field>
-          <Field label="About (long bio — paragraphs separated by blank lines)">
-            <textarea
-              rows={5}
-              className={inputCls}
-              value={form.about ?? ""}
-              onChange={set("about")}
-            />
-          </Field>
-          <Field label="Goals (one per line)">
-            <textarea
-              rows={4}
-              className={inputCls}
-              value={form.goals ?? ""}
-              onChange={set("goals")}
-            />
-          </Field>
+        </div>
+      </Card>
+
+      <Card>
+        <h3 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
+          CV / Resume (PDF)
+        </h3>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <Field
+              label="CV file URL"
+              hint="Upload a PDF below (stored in server/public/cv) or paste a URL."
+            >
+              <input
+                className={cn(inputCls, "font-mono text-xs")}
+                value={form.cvUrl ?? ""}
+                onChange={set("cvUrl")}
+                placeholder="/cv/cv-….pdf"
+              />
+            </Field>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
+              {uploadingCv ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              Upload CV
+              <input
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                onChange={onCvFile}
+              />
+            </label>
+            {form.cvUrl && (
+              <a
+                href={form.cvUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-sm font-semibold text-amber-600 hover:bg-amber-500/20 dark:border-amber-500/30 dark:text-amber-400"
+              >
+                <FileText className="h-4 w-4" /> Preview
+              </a>
+            )}
+          </div>
         </div>
       </Card>
 
@@ -848,7 +898,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
       <button
         onClick={save}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60 dark:bg-emerald-400 dark:text-zinc-950"
+        className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-60 dark:bg-amber-400 dark:text-zinc-950"
       >
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" />
@@ -940,7 +990,7 @@ export default function Admin() {
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-              yonas<span className="text-emerald-500">.sera</span> / dashboard
+              yonas<span className="text-amber-400">.sera</span> / dashboard
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -984,7 +1034,7 @@ export default function Admin() {
                   className={cn(
                     "inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition",
                     tab === id
-                      ? "bg-zinc-900 text-white dark:bg-emerald-400 dark:text-zinc-950"
+                      ? "bg-zinc-900 text-white dark:bg-amber-400 dark:text-zinc-950"
                       : "text-zinc-600 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800",
                   )}
                 >
@@ -1035,7 +1085,7 @@ export default function Admin() {
                         {s.value}
                       </p>
                       {s.badge != null && s.badge > 0 && (
-                        <p className="mt-0.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">
+                        <p className="mt-0.5 font-mono text-xs text-amber-600 dark:text-amber-400">
                           {s.badge} unread
                         </p>
                       )}
@@ -1049,7 +1099,7 @@ export default function Admin() {
                     </h2>
                     <button
                       onClick={() => setTab("messages")}
-                      className="text-[13px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                      className="text-[13px] font-semibold text-amber-600 hover:underline dark:text-amber-400"
                     >
                       View all →
                     </button>
@@ -1064,7 +1114,7 @@ export default function Admin() {
                           <b>{m.name}</b> — {m.subject}
                         </span>
                         {!m.read && (
-                          <span className="ml-2 shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                          <span className="ml-2 shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-400">
                             new
                           </span>
                         )}
@@ -1095,7 +1145,7 @@ export default function Admin() {
                           />,
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white dark:bg-emerald-400 dark:text-zinc-950"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-[13px] font-semibold text-white dark:bg-amber-400 dark:text-zinc-950"
                     >
                       <Plus className="h-4 w-4" /> New project
                     </button>
@@ -1159,7 +1209,7 @@ export default function Admin() {
                           {p.title}
                         </h3>
                         {p.featured && (
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-400" />
                         )}
                         <StatusBadge status={p.status} />
                         <span className="font-mono text-[11px] text-zinc-400">
@@ -1200,7 +1250,7 @@ export default function Admin() {
                         <Star
                           className={cn(
                             "h-4 w-4",
-                            p.featured && "fill-amber-400 text-amber-400",
+                            p.featured && "fill-amber-300 text-amber-400",
                           )}
                         />
                       </IconBtn>
@@ -1266,7 +1316,7 @@ export default function Admin() {
                 {messages.map((m) => (
                   <Card
                     key={m._id}
-                    className={cn(!m.read && "border-emerald-500/30")}
+                    className={cn(!m.read && "border-amber-500/30")}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
@@ -1310,7 +1360,7 @@ export default function Admin() {
                     </p>
                     <a
                       href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject)}`}
-                      className="mt-2 inline-block text-[13px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                      className="mt-2 inline-block text-[13px] font-semibold text-amber-600 hover:underline dark:text-amber-400"
                     >
                       Reply via email →
                     </a>
@@ -1357,7 +1407,7 @@ export default function Admin() {
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl dark:bg-emerald-400 dark:text-zinc-950">
+        <div className="fixed bottom-6 left-1/2 z-[90] flex -translate-x-1/2 items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xl dark:bg-amber-400 dark:text-zinc-950">
           <Check className="h-4 w-4" /> {toast}
         </div>
       )}

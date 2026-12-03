@@ -30,5 +30,15 @@ export const env = {
         apiSecret: process.env.CLOUDINARY_API_SECRET,
       }
     : null,
+  smtp:
+    process.env.SMTP_USER && process.env.SMTP_PASS
+      ? {
+          host: process.env.SMTP_HOST?.trim() || 'smtp.gmail.com',
+          port: Number(process.env.SMTP_PORT || 587),
+          user: process.env.SMTP_USER.trim(),
+          pass: process.env.SMTP_PASS.replace(/\s+/g, ''),
+          from: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER.trim(),
+        }
+      : null,
   isProd: process.env.NODE_ENV === 'production',
 };

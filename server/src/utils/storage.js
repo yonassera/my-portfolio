@@ -11,7 +11,7 @@ if (env.cloudinary) {
   configured = true;
 }
 
-export async function saveFile(buffer, filename, resourceType = 'image') {
+export async function saveFile(buffer, filename, resourceType = 'image', folder = 'images') {
   if (configured) {
     const res = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
@@ -22,8 +22,8 @@ export async function saveFile(buffer, filename, resourceType = 'image') {
     });
     return { url: res.secure_url, public: true };
   }
-  // Local fallback: files are persisted by the upload controller to /uploads
-  return { url: `/uploads/${filename}`, public: false };
+  // Local fallback: files are persisted to server/public/<folder> and served at /<folder>/<filename>
+  return { url: `/${folder}/${filename}`, public: false };
 }
 
 export const cloudinaryReady = configured;
