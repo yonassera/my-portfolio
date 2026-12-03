@@ -1,0 +1,204 @@
+import { useMemo, useRef, useState } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import {
+  EmptyState,
+  LoadingState,
+  SectionHeading,
+  StatusBadge,
+  TechBadge,
+} from "../components/ui";
+import { GithubIcon } from "../components/icons";
+import { usePortfolio } from "../context/DataContext";
+import { cn } from "../utils/cn";
+import type { Project } from "../lib/types";
+
+const FILTERS = ["All", "Featured"] as const;
+type Filter = (typeof FILTERS)[number] | string;
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="group flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/70 sm:w-[340px] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/50">
+      <div className="relative overflow-hidden">
+        {project.coverImageUrl ? (
+          <img
+            src={project.coverImageUrl}
+            alt={`${project.title} preview`}
+            loading="lazy"
+            className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex aspect-[16/9] w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+            <span className="text-3xl font-bold text-zinc-300 dark:text-zinc-700">
+              {project.title.charAt(0)}
+            </span>
+          </div>
+        )}
+        <div className="absolute top-3 left-3 flex gap-2">
+          <StatusBadge status={project.status} />
+        </div>
+        {project.featured && (
+          <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-zinc-950/80 px-2.5 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur">
+            <Star className="h-3 w-3 fill-amber-300" /> Featured
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <p className="font-mono text-[11px] font-medium tracking-widest text-zinc-400 uppercase dark:text-zinc-500">
+          {project.category}
+        </p>
+        <h3 className="mt-1 font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+          {project.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+          {project.description}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {project.technologies.slice(0, 5).map((t) => (
+            <TechBadge key={t} label={t} />
+          ))}
+          {project.technologies.length > 5 && (
+            <span className="inline-flex items-center px-1 font-mono text-[11px] text-zinc-400">
+              +{project.technologies.length - 5}
+            </span>
+          )}
+        </div>
+        <div className="mt-4 flex items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+          {project.githubUrl ? (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-[13px] font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              <GithubIcon className="h-4 w-4" /> Code
+            </a>
+          ) : (
+            <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
+              No repo
+            </span>
+          )}
+          {project.demoUrl ? (
+            <a
+              href={project.demoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-emerald-400 dark:text-zinc-950 dark:hover:bg-emerald-300"
+            >
+              Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ) : (
+            <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
+              No live demo
+            </span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default function Projects() {
+  const { projects, loading } = usePortfolio();
+  const [filter, setFilter] = useState<Filter>("All");
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // Build dynamic category filters from actual data
+  const categories = useMemo(() => {
+    const cats = Array.from(
+      new Set(projects.map((p) => p.category).filter(Boolean)),
+    );
+    return ["All", "Featured", ...cats];
+  }, [projects]);
+
+  const filtered = useMemo(() => {
+    if (filter === "All") return projects;
+    if (filter === "Featured") return projects.filter((p) => p.featured);
+    return projects.filter((p) => p.category === filter);
+  }, [projects, filter]);
+
+  const scrollBy = (dir: 1 | -1) => {
+    trackRef.current?.scrollBy({ left: dir * 360, behavior: "smooth" });
+  };
+
+  return (
+    <section
+      id="projects"
+      className="border-y border-zinc-200/70 bg-zinc-50/60 pt-8 pb-16 sm:pt-10 sm:pb-24 dark:border-zinc-800/70 dark:bg-zinc-950/40"
+      aria-label="Projects"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading
+          index="02"
+          eyebrow="projects"
+          title="Things I've built"
+          description="A selection of full-stack work — each one taught me something I use daily. Managed live from my admin dashboard."
+        />
+
+        <div
+          className="reveal mb-6 flex gap-2 overflow-x-auto pb-1 no-scrollbar"
+          role="tablist"
+          aria-label="Filter projects"
+        >
+          {categories.map((f) => (
+            <button
+              key={f}
+              role="tab"
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={cn(
+                "shrink-0 rounded-full px-4 py-1.5 text-[13px] font-semibold transition",
+                filter === f
+                  ? "bg-zinc-900 text-white dark:bg-emerald-400 dark:text-zinc-950"
+                  : "border border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400",
+              )}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <LoadingState label="Loading projects…" />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            title="No projects match this filter."
+            hint="Try a different category."
+          />
+        ) : (
+          <div className="relative flex items-center gap-2">
+            <button
+              onClick={() => scrollBy(-1)}
+              aria-label="Scroll projects left"
+              className="hidden shrink-0 rounded-full border border-zinc-300 bg-white p-2.5 text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <div
+              ref={trackRef}
+              className="reveal flex flex-1 snap-x snap-mandatory gap-5 overflow-x-auto pt-1 pb-4 no-scrollbar"
+            >
+              {filtered.map((p) => (
+                <ProjectCard key={p._id} project={p} />
+              ))}
+            </div>
+            <button
+              onClick={() => scrollBy(1)}
+              aria-label="Scroll projects right"
+              className="hidden shrink-0 rounded-full border border-zinc-300 bg-white p-2.5 text-zinc-600 shadow-sm transition hover:border-zinc-400 hover:text-zinc-900 sm:flex dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        <p className="reveal mt-2 font-mono text-xs text-zinc-400 dark:text-zinc-600">
+          {"// tip: drag or use arrows to browse →"}{" "}
+          <span className="ml-2">
+            {filtered.length} project{filtered.length === 1 ? "" : "s"}
+          </span>
+        </p>
+      </div>
+    </section>
+  );
+}
