@@ -52,9 +52,9 @@ export default function Hero() {
     >
       <div className="dot-grid pointer-events-none absolute inset-0 mask-[radial-gradient(ellipse_70%_60%_at_50%_30%,black,transparent)]" />
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           {/* text */}
-          <div>
+          <div className="min-w-0">
             {heroGreeting && (
               <p className="animate-fade-up stagger-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
                 {heroGreeting}
@@ -141,14 +141,14 @@ export default function Hero() {
           </div>
 
           {/* profile card */}
-          <div className="animate-fade-up stagger-2 mx-auto w-full max-w-[370px] lg:mx-0 lg:justify-self-end">
-            <div className="rounded-t-2xl bg-linear-to-br">
+          <div className="animate-fade-up stagger-2 mx-auto w-full min-w-0 max-w-[370px] lg:mx-0 lg:justify-self-end">
+            <div className="w-full rounded-t-2xl bg-linear-to-br">
               <div className="overflow-hidden rounded-t-[23px] bg-white ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10">
                 {photoUrl ? (
                   <img
                     src={photoUrl}
                     alt={name ? `${name} — ${title}` : "Profile photo"}
-                    className="aspect-square w-full object-cover"
+                    className="block aspect-square w-full max-w-full object-cover"
                     loading="eager"
                   />
                 ) : (
@@ -162,9 +162,9 @@ export default function Hero() {
             </div>
             {availability && (
               <div className="mt-4 flex justify-center">
-                <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse-dot" />
-                  {availability}
+                  <span className="truncate">{availability}</span>
                 </div>
               </div>
             )}
