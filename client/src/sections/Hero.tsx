@@ -87,13 +87,6 @@ export default function Hero() {
               </p>
             )}
 
-            {availability && (
-              <div className="animate-fade-up stagger-3 mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-dot" />
-                {availability}
-              </div>
-            )}
-
             <div className="animate-fade-up stagger-4 mt-8 flex flex-wrap gap-3">
               <button
                 onClick={() => scrollTo("projects")}
@@ -167,6 +160,14 @@ export default function Hero() {
                 )}
               </div>
             </div>
+            {availability && (
+              <div className="mt-4 flex justify-center">
+                <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse-dot" />
+                  {availability}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
