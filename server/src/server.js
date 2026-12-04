@@ -41,15 +41,26 @@ app.use(
   }),
 );
 
+if (process.env.VERCEL) {
+  app.use("/api", async (req, res, next) => {
+    try {
+      await ensureReady();
+      next();
+    } catch (err) {
+      next(err);
+    }
+  });
+}
+
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", apiRoutes);
 app.use("/api", notFound);
 
-if (env.isProd) {
+if (env.isProd && !process.env.VERCEL) {
   const dist = path.resolve(__dirname, "../../client/dist");
   app.use(express.static(dist));
   app.get("*", (req, res) => res.sendFile(path.join(dist, "index.html")));
-} else {
+} else if (!env.isProd) {
   app.get(["/", "/manage-profile", "/manage-profile/*"], (req, res) => {
     res.redirect(`${env.clientUrl}${req.originalUrl}`);
   });
@@ -58,15 +69,31 @@ if (env.isProd) {
 app.use(notFound);
 app.use(errorHandler);
 
-const start = async () => {
-  await connectDB();
-  await seedIfEmpty();
-  app.listen(env.port, () =>
-    console.log(`Server listening on http://localhost:${env.port}`),
-  );
-};
+let readyPromise = null;
+export function ensureReady() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      await connectDB();
+      await seedIfEmpty();
+    })().catch((err) => {
+      readyPromise = null;
+      throw err;
+    });
+  }
+  return readyPromise;
+}
 
-start().catch((err) => {
-  console.error("Failed to start:", err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  ensureReady()
+    .then(() => {
+      app.listen(env.port, () =>
+        console.log(`Server listening on http://localhost:${env.port}`),
+      );
+    })
+    .catch((err) => {
+      console.error("Failed to start:", err);
+      process.exit(1);
+    });
+}
+
+export default app;

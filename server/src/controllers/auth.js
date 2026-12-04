@@ -118,6 +118,6 @@ export function me(req, res) {
 }
 
 export function logout(req, res) {
-  clearSession(res);
+  clearSession(res, req);
   res.json({ ok: true });
 }

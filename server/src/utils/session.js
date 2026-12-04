@@ -3,25 +3,32 @@ import { env } from '../config/env.js';
 
 const COOKIE = 'portfolio_session';
 
-export function issueSession(res, req) {
-  const token = jwt.sign({ role: 'admin' }, env.sessionSecret, {
-    expiresIn: '7d',
-  });
+function cookieOptions(req) {
   const isHttps =
     req?.secure ||
     req?.headers?.['x-forwarded-proto'] === 'https' ||
     env.clientUrl.startsWith('https://');
-  res.cookie(COOKIE, token, {
+  const crossSite = env.isProd && isHttps;
+  return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.isProd && isHttps,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    sameSite: crossSite ? 'none' : 'lax',
+    secure: crossSite,
     path: '/',
+  };
+}
+
+export function issueSession(res, req) {
+  const token = jwt.sign({ role: 'admin' }, env.sessionSecret, {
+    expiresIn: '7d',
+  });
+  res.cookie(COOKIE, token, {
+    ...cookieOptions(req),
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
 
-export function clearSession(res) {
-  res.clearCookie(COOKIE, { path: '/' });
+export function clearSession(res, req) {
+  res.clearCookie(COOKIE, cookieOptions(req));
 }
 
 export function verifySession(token) {
