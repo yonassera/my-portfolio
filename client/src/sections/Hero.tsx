@@ -162,7 +162,7 @@ export default function Hero() {
             </div>
             {availability && (
               <div className="mt-4 flex justify-center">
-                <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-medium text-emerald-700 dark:text-emerald-300 sm:gap-2 sm:px-3 sm:text-xs">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse-dot" />
                   <span className="truncate">{availability}</span>
                 </div>
