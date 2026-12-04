@@ -220,13 +220,6 @@ export default function Projects() {
             )}
           </div>
         )}
-
-        <p className="reveal mt-2 font-mono text-xs text-zinc-400 dark:text-zinc-600">
-          {"// tip: drag or use arrows to browse →"}{" "}
-          <span className="ml-2">
-            {filtered.length} project{filtered.length === 1 ? "" : "s"}
-          </span>
-        </p>
       </div>
     </section>
   );
