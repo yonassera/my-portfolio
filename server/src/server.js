@@ -26,7 +26,7 @@ app.use(morgan("dev"));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
-// Public static assets (images, CVs) and legacy uploads fallback
+// Public static assets (images, CVs)
 app.use(
   "/images",
   express.static(path.resolve(__dirname, "../public/images"), { maxAge: "30d" }),
@@ -39,10 +39,6 @@ app.use(
       res.setHeader("Content-Disposition", "inline");
     },
   }),
-);
-app.use(
-  "/uploads",
-  express.static(path.resolve(__dirname, "../uploads"), { maxAge: "30d" }),
 );
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));

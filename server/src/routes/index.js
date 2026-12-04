@@ -35,7 +35,6 @@ router.post(
   auth.login,
 );
 router.post("/auth/logout", auth.logout);
-router.get("/auth/mode", auth.mode);
 router.get("/auth/me", requireAdmin, auth.me);
 
 // ---------- Public (read-only) ----------
@@ -59,20 +58,14 @@ router.use("/admin", requireAdmin);
 
 router.get("/admin/overview", W(dashboard.overview));
 
-router.get("/admin/profile", W(profile.get));
 router.put("/admin/profile", W(profile.update));
 
-router.get("/admin/projects", W(projectCrud.list));
 router.post("/admin/projects", W(projectCrud.create));
 router.put("/admin/projects/reorder", W(projectCrud.reorder));
-router.get("/admin/projects/:id", W(projectCrud.getOne));
 router.put("/admin/projects/:id", W(projectCrud.update));
 router.delete("/admin/projects/:id", W(projectCrud.remove));
 
-router.get("/admin/skills", W(skillCrud.list));
 router.post("/admin/skills", W(skillCrud.create));
-router.put("/admin/skills/reorder", W(skillCrud.reorder));
-router.get("/admin/skills/:id", W(skillCrud.getOne));
 router.put("/admin/skills/:id", W(skillCrud.update));
 router.delete("/admin/skills/:id", W(skillCrud.remove));
 

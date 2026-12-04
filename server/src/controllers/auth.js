@@ -117,10 +117,6 @@ export function me(req, res) {
   res.json({ email: env.adminEmail, google: Boolean(env.google) });
 }
 
-export function mode(req, res) {
-  res.json({ google: Boolean(env.google) });
-}
-
 export function logout(req, res) {
   clearSession(res);
   res.json({ ok: true });

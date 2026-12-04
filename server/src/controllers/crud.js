@@ -19,12 +19,6 @@ export function makeCrud(
     res.json(docs);
   }
 
-  async function getOne(req, res) {
-    const doc = await Model.findById(req.params.id);
-    if (!doc) return res.status(404).json({ error: "Not found" });
-    res.json(doc);
-  }
-
   async function create(req, res) {
     const data = parse(schema, req.body);
     if (data.order === undefined || data.order === 0) {
@@ -65,5 +59,5 @@ export function makeCrud(
     res.json(docs);
   }
 
-  return { list, getOne, create, update, remove, reorder };
+  return { list, create, update, remove, reorder };
 }

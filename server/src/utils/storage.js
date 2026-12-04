@@ -25,5 +25,3 @@ export async function saveFile(buffer, filename, resourceType = 'image', folder 
   // Local fallback: files are persisted to server/public/<folder> and served at /<folder>/<filename>
   return { url: `/${folder}/${filename}`, public: false };
 }
-
-export const cloudinaryReady = configured;
