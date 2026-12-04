@@ -3,6 +3,7 @@
  * Auth is handled via HttpOnly session cookie (no tokens in JS).
  * All requests go to /api/* which Vite proxies to the server in dev.
  */
+import { API_BASE } from "../utils/url";
 import type {
   ContactMessage,
   DashboardOverview,
@@ -21,7 +22,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}/api${path}`, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
@@ -56,7 +57,7 @@ async function uploadMultipart(
 ): Promise<{ url: string }> {
   const form = new FormData();
   form.append(field, file);
-  const res = await fetch(`/api${endpoint}`, {
+  const res = await fetch(`${API_BASE}/api${endpoint}`, {
     method: "POST",
     credentials: "include",
     body: form,
@@ -70,9 +71,6 @@ async function uploadMultipart(
 
 export const api = {
   // Auth
-  async getAuthMode(): Promise<{ google: boolean }> {
-    return request("/auth/mode");
-  },
   async login(email: string, password: string): Promise<{ ok: boolean }> {
     return request("/auth/login", {
       method: "POST",
@@ -118,9 +116,6 @@ export const api = {
   },
 
   // Admin: Projects
-  async getAdminProjects(): Promise<Project[]> {
-    return request("/admin/projects");
-  },
   async createProject(data: Partial<Project>): Promise<Project> {
     return request("/admin/projects", { method: "POST", ...json(data) });
   },
@@ -138,9 +133,6 @@ export const api = {
   },
 
   // Admin: Skills
-  async getAdminSkills(): Promise<Skill[]> {
-    return request("/admin/skills");
-  },
   async createSkill(data: Partial<Skill>): Promise<Skill> {
     return request("/admin/skills", { method: "POST", ...json(data) });
   },

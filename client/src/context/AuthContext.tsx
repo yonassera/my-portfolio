@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { loginWithPassword, logout as doLogout, getSession } from "../lib/auth";
+import { api, ApiError } from "../lib/api";
 
 interface AdminUser {
   email: string;
@@ -34,8 +34,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    const session = await getSession();
-    setUser(session as AdminUser | null);
+    try {
+      const session = await api.getMe();
+      setUser(session);
+    } catch {
+      setUser(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -44,14 +48,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      await loginWithPassword(email, password);
+      try {
+        await api.login(email, password);
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          throw new Error("Invalid credentials.");
+        }
+        throw err;
+      }
       await refresh();
     },
     [refresh],
   );
 
   const logout = useCallback(async () => {
-    await doLogout();
+    await api.logout();
     setUser(null);
   }, []);
 

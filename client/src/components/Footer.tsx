@@ -1,4 +1,5 @@
 import { ArrowUp } from "lucide-react";
+import { BrandText } from "./ui";
 import { GithubIcon, LinkedinIcon, TelegramIcon } from "./icons";
 import { usePortfolio } from "../context/DataContext";
 import { normalizeExternalUrl } from "../utils/url";
@@ -33,15 +34,13 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <p className="font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-              yonas
-              <span className="text-amber-600 dark:text-amber-400">
-                .sera
-              </span>
+              <BrandText brandName={profile?.brandName} />
             </p>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-              {profile?.footerMessage ??
-                "Thanks for visiting — let's build something together."}
-            </p>
+            {profile?.footerMessage && (
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                {profile.footerMessage}
+              </p>
+            )}
             <div className="mt-4 flex gap-2">
               {socials.map(({ label, href, Icon }) => (
                 <a

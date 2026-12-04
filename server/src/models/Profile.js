@@ -8,7 +8,7 @@ const DEFAULTS = {
   heroGreeting: "// hello world, I'm",
   heroIntro:
     "I design and build practical web applications end to end, from clean interfaces to reliable APIs and databases.",
-  availability: "Open to opportunities",
+  availability: "Open to internships & junior full-stack roles",
   location: "Bahir Dar, Ethiopia",
   photoUrl: "",
   cvUrl: "",
@@ -42,7 +42,7 @@ const profileSchema = new mongoose.Schema(
     title: { type: String, required: true },
     heroGreeting: { type: String, default: DEFAULTS.heroGreeting },
     heroIntro: { type: String, default: "" },
-    availability: { type: String, default: "" },
+    availability: { type: String, default: DEFAULTS.availability },
     location: { type: String, default: "" },
     photoUrl: { type: String, default: "" },
     cvUrl: { type: String, default: "" },
@@ -67,12 +67,30 @@ const profileSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+const LEGACY_FIELDS = [
+  "interests",
+  "about",
+  "headline",
+  "university",
+  "degree",
+  "graduation",
+  "focus",
+  "goal",
+  "approach",
+  "footerTagline",
+];
+
 profileSchema.static("getSingleton", async function () {
   let doc = await this.findOne();
   if (!doc) {
     doc = await this.create(DEFAULTS);
     return doc;
   }
+
+  await this.collection.updateOne(
+    { _id: doc._id },
+    { $unset: Object.fromEntries(LEGACY_FIELDS.map((f) => [f, ""])) },
+  );
 
   let changed = false;
   for (const [key, value] of Object.entries(DEFAULTS)) {

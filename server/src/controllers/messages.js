@@ -35,12 +35,10 @@ export async function list(req, res) {
 }
 
 export async function markRead(req, res) {
-  const doc = await Message.findByIdAndUpdate(
-    req.params.id,
-    { read: true },
-    { new: true },
-  );
+  const doc = await Message.findById(req.params.id);
   if (!doc) return res.status(404).json({ error: "Not found" });
+  doc.read = !doc.read;
+  await doc.save();
   res.json(doc);
 }
 

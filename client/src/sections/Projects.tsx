@@ -10,19 +10,20 @@ import {
 import { GithubIcon } from "../components/icons";
 import { usePortfolio } from "../context/DataContext";
 import { cn } from "../utils/cn";
-import { normalizeExternalUrl } from "../utils/url";
+import { normalizeExternalUrl, resolveAssetUrl } from "../utils/url";
 import type { Project } from "../lib/types";
 
 const FILTERS = ["All", "Featured"] as const;
 type Filter = (typeof FILTERS)[number] | string;
 
 function ProjectCard({ project }: { project: Project }) {
+  const coverImageUrl = resolveAssetUrl(project.coverImageUrl);
   return (
     <article className="group flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/70 sm:w-[340px] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/50">
       <div className="relative overflow-hidden">
-        {project.coverImageUrl ? (
+        {coverImageUrl ? (
           <img
-            src={project.coverImageUrl}
+            src={coverImageUrl}
             alt={`${project.title} preview`}
             loading="lazy"
             className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
@@ -100,7 +101,7 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export default function Projects() {
-  const { projects, loading } = usePortfolio();
+  const { profile, projects, loading } = usePortfolio();
   const [filter, setFilter] = useState<Filter>("All");
   const [hasOverflow, setHasOverflow] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -154,9 +155,9 @@ export default function Projects() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="02"
-          eyebrow="projects"
-          title="Things I've built"
-          description="A selection of full-stack work — each one taught me something I use daily. Managed live from my admin dashboard."
+          eyebrow={profile?.projectsEyebrow || "projects"}
+          title={profile?.projectsTitle || "Things I've built"}
+          description={profile?.projectsDescription}
         />
 
         <div

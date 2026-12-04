@@ -10,7 +10,7 @@ for (const key of required) {
 
 export const env = {
   port: Number(process.env.PORT || 5000),
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, ''),
   mongoUri: process.env.MONGODB_URI,
   sessionSecret: process.env.SESSION_SECRET,
   adminEmail: process.env.ADMIN_EMAIL.trim().toLowerCase(),

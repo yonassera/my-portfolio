@@ -113,10 +113,10 @@ export default function Contact() {
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          index="03"
-          eyebrow="contact"
-          title="Let's build something together"
-          description="My inbox is always open — internships, junior roles, collaborations, or just a good conversation about software."
+          index="04"
+          eyebrow={profile?.contactEyebrow || "contact"}
+          title={profile?.contactTitle || "Let's build something together"}
+          description={profile?.contactDescription}
         />
 
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">

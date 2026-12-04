@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import type { Profile } from "../lib/types";
 import { cn } from "../utils/cn";
 // Server project statuses
 type ProjectStatus = "Completed" | "In Progress" | "Planned";
@@ -70,40 +71,31 @@ export function TechBadge({ label }: { label: string }) {
   );
 }
 
-/* ---------- buttons ---------- */
-export function ButtonLink({
-  href,
-  children,
-  variant = "primary",
-  external,
-  download,
-  className,
-}: {
-  href: string;
-  children: ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
-  external?: boolean;
-  download?: boolean | string;
-  className?: string;
-}) {
+/* ---------- brand helpers ---------- */
+export function getMonogram(profile?: Profile | null): string {
+  const custom = profile?.monogram?.trim();
+  if (custom && custom.length >= 2) return custom.slice(0, 2).toUpperCase();
+  const source = profile?.brandName || profile?.name || "";
+  const initials = source
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w.charAt(0).toUpperCase())
+    .join("");
+  return initials || "YS";
+}
+
+export function BrandText({ brandName }: { brandName?: string }) {
+  const value = brandName?.trim() || "yonas.sera";
+  const dot = value.indexOf(".");
+  if (dot === -1) return <>{value}</>;
   return (
-    <a
-      href={href}
-      download={download}
-      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]",
-        variant === "primary" &&
-          "bg-zinc-900 text-white shadow-sm hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300",
-        variant === "secondary" &&
-          "border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800",
-        variant === "ghost" &&
-          "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100",
-        className,
-      )}
-    >
-      {children}
-    </a>
+    <>
+      {value.slice(0, dot)}
+      <span className="text-amber-600 dark:text-amber-400">
+        {value.slice(dot)}
+      </span>
+    </>
   );
 }
 
@@ -132,36 +124,6 @@ export function EmptyState({ title, hint }: { title: string; hint?: string }) {
       {hint && (
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{hint}</p>
       )}
-    </div>
-  );
-}
-
-/* ---------- scroll reveal wrapper ---------- */
-export function Reveal({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (e) => e.isIntersecting && e.target.classList.add("is-visible"),
-        ),
-      { threshold: 0.08 },
-    );
-    el.querySelectorAll(".reveal").forEach((n) => io.observe(n));
-    if (el.classList.contains("reveal")) io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className={className}>
-      {children}
     </div>
   );
 }

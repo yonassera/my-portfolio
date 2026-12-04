@@ -1,29 +1,21 @@
 import { ArrowRight, Download, Eye, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon, TelegramIcon } from "../components/icons";
+import { getMonogram } from "../components/ui";
 import { usePortfolio } from "../context/DataContext";
-import { normalizeExternalUrl } from "../utils/url";
+import { normalizeExternalUrl, resolveAssetUrl } from "../utils/url";
 
 export default function Hero() {
   const { profile } = usePortfolio();
 
-  // Always render — use fallbacks while data loads
   const name = profile?.name ?? "";
   const title = profile?.title ?? "";
+  const heroGreeting = profile?.heroGreeting ?? "";
   const heroIntro = profile?.heroIntro ?? "";
+  const availability = profile?.availability?.trim() ?? "";
   const location = profile?.location ?? "";
-  const photoUrl = profile?.photoUrl ?? "";
-  const monogram =
-    (profile?.monogram && profile.monogram.trim().length >= 2
-      ? profile.monogram.trim().slice(0, 2).toUpperCase()
-      : "") ||
-    (profile?.brandName || "yonas.sera")
-      .split(/[^a-zA-Z0-9]+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w.charAt(0).toUpperCase())
-      .join("") ||
-    "YS";
-  const cvUrl = profile?.cvUrl ?? "";
+  const photoUrl = resolveAssetUrl(profile?.photoUrl);
+  const monogram = getMonogram(profile);
+  const cvUrl = resolveAssetUrl(profile?.cvUrl);
   const email = profile?.socials?.email ?? "";
   const githubUrl = normalizeExternalUrl(profile?.socials?.github, "github");
   const linkedinUrl = normalizeExternalUrl(
@@ -63,9 +55,11 @@ export default function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
           {/* text */}
           <div>
-            <p className="animate-fade-up stagger-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
-              {"// hello world, I'm"}
-            </p>
+            {heroGreeting && (
+              <p className="animate-fade-up stagger-1 font-mono text-sm text-zinc-500 dark:text-zinc-400">
+                {heroGreeting}
+              </p>
+            )}
             <h1 className="animate-fade-up stagger-1 mt-2 text-4xl font-extrabold tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl dark:text-zinc-50">
               {name || (
                 <span className="inline-block h-12 w-64 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
@@ -91,6 +85,13 @@ export default function Hero() {
                   {" "}
                 </span>
               </p>
+            )}
+
+            {availability && (
+              <div className="animate-fade-up stagger-3 mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse-dot" />
+                {availability}
+              </div>
             )}
 
             <div className="animate-fade-up stagger-4 mt-8 flex flex-wrap gap-3">

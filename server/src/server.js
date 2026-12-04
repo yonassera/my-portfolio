@@ -43,6 +43,7 @@ app.use(
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", apiRoutes);
+app.use("/api", notFound);
 
 if (env.isProd) {
   const dist = path.resolve(__dirname, "../../client/dist");

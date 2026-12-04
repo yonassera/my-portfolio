@@ -25,6 +25,7 @@ import {
   User,
 } from "lucide-react";
 import {
+  BrandText,
   Field,
   Modal,
   StatusBadge,
@@ -37,7 +38,7 @@ import { usePortfolio } from "../context/DataContext";
 import { api } from "../lib/api";
 import type { ContactMessage, Profile, Project, Skill } from "../lib/types";
 import { cn } from "../utils/cn";
-import { normalizeExternalUrl } from "../utils/url";
+import { normalizeExternalUrl, resolveAssetUrl } from "../utils/url";
 
 type Tab = "overview" | "projects" | "skills" | "profile" | "messages";
 
@@ -262,7 +263,7 @@ function ProjectForm({
         </div>
         {form.coverImageUrl && (
           <img
-            src={form.coverImageUrl}
+            src={resolveAssetUrl(form.coverImageUrl)}
             alt=""
             className="mt-2 h-28 w-full rounded-lg border object-cover dark:border-zinc-700"
           />
@@ -781,7 +782,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
             </label>
             {form.cvUrl && (
               <a
-                href={form.cvUrl}
+                href={resolveAssetUrl(form.cvUrl)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-sm font-semibold text-amber-600 hover:bg-amber-500/20 dark:border-amber-500/30 dark:text-amber-400"
@@ -800,7 +801,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
         <div className="flex items-center gap-4">
           {form.photoUrl ? (
             <img
-              src={form.photoUrl}
+              src={resolveAssetUrl(form.photoUrl)}
               alt="Profile"
               className="h-20 w-20 rounded-xl object-cover border border-zinc-200 dark:border-zinc-700"
             />
@@ -878,6 +879,32 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
 
       <Card>
         <h3 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
+          Section descriptions
+        </h3>
+        <div className="space-y-4">
+          <Field label="Projects description">
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.projectsDescription ?? ""}
+              onChange={set("projectsDescription")}
+              placeholder="A selection of full-stack work…"
+            />
+          </Field>
+          <Field label="Skills description">
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={form.skillsDescription ?? ""}
+              onChange={set("skillsDescription")}
+              placeholder="Technologies I reach for…"
+            />
+          </Field>
+        </div>
+      </Card>
+
+      <Card>
+        <h3 className="mb-4 font-semibold text-zinc-900 dark:text-zinc-100">
           Footer message
         </h3>
         <Field label="Footer message">
@@ -915,7 +942,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
 export default function Admin() {
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  const { projects, skills, refresh } = usePortfolio();
+  const { profile, projects, skills, refresh } = usePortfolio();
   const navigate = useNavigate();
 
   const [tab, setTab] = useState<Tab>("overview");
@@ -990,7 +1017,7 @@ export default function Admin() {
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <p className="font-mono text-sm font-bold text-zinc-900 dark:text-zinc-100">
-              yonas<span className="text-amber-400">.sera</span> / dashboard
+              <BrandText brandName={profile?.brandName} /> / dashboard
             </p>
           </div>
           <div className="flex items-center gap-1.5">
@@ -1192,7 +1219,7 @@ export default function Admin() {
                   <Card key={p._id} className="flex flex-col gap-4 sm:flex-row">
                     {p.coverImageUrl ? (
                       <img
-                        src={p.coverImageUrl}
+                        src={resolveAssetUrl(p.coverImageUrl)}
                         alt=""
                         className="h-28 w-full shrink-0 rounded-lg border object-cover sm:w-44 dark:border-zinc-700"
                       />

@@ -1,14 +1,6 @@
 import mongoose from "mongoose";
 import { parse, reorderSchema } from "../utils/validate.js";
 
-function reserialize(body) {
-  const out = { ...body };
-  for (const key of Object.keys(out)) {
-    if (out[key] === "") delete out[key];
-  }
-  return out;
-}
-
 export function makeCrud(
   Model,
   schema,
@@ -24,7 +16,7 @@ export function makeCrud(
     if (data.order === undefined || data.order === 0) {
       data.order = (await Model.countDocuments()) + 1;
     }
-    const doc = await Model.create(reserialize(data));
+    const doc = await Model.create(data);
     res.status(201).json(doc);
   }
 
@@ -35,7 +27,7 @@ export function makeCrud(
     const existing = await Model.findById(req.params.id);
     if (!existing) return res.status(404).json({ error: "Not found" });
     const data = parse(schema, { ...existing.toObject(), ...req.body });
-    Object.assign(existing, reserialize(data));
+    Object.assign(existing, data);
     await existing.save();
     res.json(existing);
   }

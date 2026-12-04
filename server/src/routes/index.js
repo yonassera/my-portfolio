@@ -13,7 +13,9 @@ import * as dashboard from "../controllers/dashboard.js";
 import { uploadImage, uploadCv } from "../controllers/upload.js";
 import { requireAdmin } from "../middleware/auth.js";
 import { projectSchema, skillSchema } from "../utils/validate.js";
-import { wrap } from "../utils/wrap.js";
+
+const wrap = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
 
 const router = Router();
 const upload = multer({

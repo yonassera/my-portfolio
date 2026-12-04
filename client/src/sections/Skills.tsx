@@ -28,7 +28,7 @@ function groupByCategory(skills: Skill[]): Record<string, Skill[]> {
 }
 
 export default function Skills() {
-  const { skills, loading } = usePortfolio();
+  const { profile, skills, loading } = usePortfolio();
   const grouped = groupByCategory(skills);
   const categories = Object.keys(grouped);
 
@@ -41,9 +41,9 @@ export default function Skills() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
           index="03"
-          eyebrow="skills"
-          title="My toolbox"
-          description="Technologies I reach for — organized by where they live in the stack. No inflated percentages, just honest working knowledge."
+          eyebrow={profile?.skillsEyebrow || "skills"}
+          title={profile?.skillsTitle || "My toolbox"}
+          description={profile?.skillsDescription}
         />
         {loading ? (
           <LoadingState label="Loading skills…" />

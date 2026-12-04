@@ -4,6 +4,7 @@ import { Menu, Moon, Sun, X } from "lucide-react";
 import { cn } from "../utils/cn";
 import { useTheme } from "../context/ThemeContext";
 import { usePortfolio } from "../context/DataContext";
+import { BrandText, getMonogram } from "./ui";
 import { GithubIcon, LinkedinIcon } from "./icons";
 import { normalizeExternalUrl } from "../utils/url";
 
@@ -23,29 +24,7 @@ export default function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Two-letter logo mark: prefer a 2+ char monogram, else derive initials
-  // from the brand name ("yonas.sera" -> "YS"), else from the full name.
-  const markSource = profile?.brandName || profile?.name || "yonas.sera";
-  const brandInitials = markSource
-    .split(/[^a-zA-Z0-9]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join("");
-  const name = profile?.name ?? "";
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join("");
-  const logoMark =
-    (profile?.monogram && profile.monogram.trim().length >= 2
-      ? profile.monogram.trim().slice(0, 2).toUpperCase()
-      : "") ||
-    brandInitials ||
-    initials ||
-    "YS";
+  const logoMark = getMonogram(profile);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -112,8 +91,7 @@ export default function Navbar() {
             {logoMark}
           </span>
           <span className="font-mono text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-            yonas
-            <span className="text-amber-600 dark:text-amber-400">.sera</span>
+            <BrandText brandName={profile?.brandName} />
           </span>
         </button>
 
