@@ -134,16 +134,23 @@ function ProjectForm({
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.coverImageUrl;
+      return next;
+    });
     setUploading(true);
     try {
       const { url } = await api.uploadImage(file);
       setForm((f) => ({ ...f, coverImageUrl: url }));
     } catch (err) {
-      setErrors({
+      setErrors((prev) => ({
+        ...prev,
         coverImageUrl: err instanceof Error ? err.message : "Upload failed",
-      });
+      }));
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -613,10 +620,13 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadingCv, setUploadingCv] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [cvError, setCvError] = useState("");
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setForm(profile ?? {});
+    if (!profile) return;
+    setForm((prev) => (Object.keys(prev).length === 0 ? profile : prev));
   }, [profile]);
 
   const set =
@@ -636,29 +646,38 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
   const onPhotoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoError("");
+    setError("");
     setUploading(true);
     try {
       const { url } = await api.uploadImage(file);
+      await api.updateProfile({ photoUrl: url });
       setForm((f) => ({ ...f, photoUrl: url }));
+      await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setPhotoError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
+      e.target.value = "";
     }
   };
 
   const onCvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCvError("");
     setError("");
     setUploadingCv(true);
     try {
       const { url } = await api.uploadCv(file);
+      await api.updateProfile({ cvUrl: url });
       setForm((f) => ({ ...f, cvUrl: url }));
+      await refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "CV upload failed");
+      setCvError(err instanceof Error ? err.message : "CV upload failed");
     } finally {
       setUploadingCv(false);
+      e.target.value = "";
     }
   };
 
@@ -755,7 +774,8 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
           <div className="flex-1">
             <Field
               label="CV file URL"
-              hint="Upload a PDF below (stored in server/public/cv) or paste a URL."
+              hint="Upload a PDF below or paste a URL."
+              error={cvError}
             >
               <input
                 className={cn(inputCls, "font-mono text-xs")}
@@ -825,7 +845,7 @@ function ProfileManager({ onChanged }: { onChanged: () => void }) {
                 onChange={onPhotoFile}
               />
             </label>
-            <Field label="Or paste URL">
+            <Field label="Or paste URL" error={photoError}>
               <input
                 className={inputCls}
                 value={form.photoUrl ?? ""}

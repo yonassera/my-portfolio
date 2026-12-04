@@ -10,6 +10,7 @@ const skillSchema = new mongoose.Schema(
 );
 
 skillSchema.index({ order: 1 });
+skillSchema.index({ category: 1, name: 1 }, { unique: true });
 
 const Skill = mongoose.model("Skill", skillSchema);
 export default Skill;
