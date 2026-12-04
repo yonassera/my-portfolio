@@ -26,10 +26,10 @@ function ProjectCard({ project }: { project: Project }) {
             src={coverImageUrl}
             alt={`${project.title} preview`}
             loading="lazy"
-            className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
+            className="aspect-video w-full object-cover transition duration-500 group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="flex aspect-[16/9] w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+          <div className="flex aspect-video w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
             <span className="text-3xl font-bold text-zinc-300 dark:text-zinc-700">
               {project.title.charAt(0)}
             </span>
