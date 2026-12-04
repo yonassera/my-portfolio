@@ -41,6 +41,8 @@ app.use(
   }),
 );
 
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+
 if (process.env.VERCEL) {
   app.use("/api", async (req, res, next) => {
     try {
@@ -51,8 +53,6 @@ if (process.env.VERCEL) {
     }
   });
 }
-
-app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", apiRoutes);
 app.use("/api", notFound);
 

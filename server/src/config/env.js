@@ -3,8 +3,10 @@ import 'dotenv/config';
 const required = ['MONGODB_URI', 'SESSION_SECRET', 'ADMIN_EMAIL'];
 for (const key of required) {
   if (!process.env[key]) {
-    console.error(`Missing required env var: ${key}`);
-    process.exit(1);
+    const msg = `Missing required env var: ${key}`;
+    console.error(msg);
+    if (!process.env.VERCEL) process.exit(1);
+    throw new Error(msg);
   }
 }
 
