@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import {
   EmptyState,
   LoadingState,
+  Modal,
   SectionHeading,
   StatusBadge,
   TechBadge,
@@ -16,10 +17,26 @@ import type { Project } from "../lib/types";
 const FILTERS = ["All", "Featured"] as const;
 type Filter = (typeof FILTERS)[number] | string;
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({
+  project,
+  onPreview,
+}: {
+  project: Project;
+  onPreview: (project: Project) => void;
+}) {
   const coverImageUrl = resolveAssetUrl(project.coverImageUrl);
   return (
-    <article className="group flex w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/70 sm:w-[340px] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/50">
+    <article
+      tabIndex={0}
+      onClick={() => onPreview(project)}
+      onKeyDown={(e) => {
+        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onPreview(project);
+        }
+      }}
+      className="group flex w-[300px] shrink-0 cursor-pointer snap-start flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-zinc-200/70 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none sm:w-[340px] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/50"
+    >
       <div className="relative overflow-hidden">
         {coverImageUrl ? (
           <img
@@ -71,6 +88,7 @@ function ProjectCard({ project }: { project: Project }) {
               href={normalizeExternalUrl(project.githubUrl, "github")}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-[13px] font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               <GithubIcon className="h-4 w-4" /> Code
@@ -85,6 +103,7 @@ function ProjectCard({ project }: { project: Project }) {
               href={normalizeExternalUrl(project.demoUrl)}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
             >
               Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
@@ -104,6 +123,7 @@ export default function Projects() {
   const { profile, projects, loading } = usePortfolio();
   const [filter, setFilter] = useState<Filter>("All");
   const [hasOverflow, setHasOverflow] = useState(false);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Build dynamic category filters from actual data
@@ -206,7 +226,7 @@ export default function Projects() {
               className="reveal flex flex-1 snap-x snap-mandatory gap-5 overflow-x-auto pt-1 pb-4 no-scrollbar"
             >
               {filtered.map((p) => (
-                <ProjectCard key={p._id} project={p} />
+                <ProjectCard key={p._id} project={p} onPreview={setSelectedProject} />
               ))}
             </div>
             {hasOverflow && (
@@ -221,6 +241,61 @@ export default function Projects() {
           </div>
         )}
       </div>
+
+      <Modal
+        open={selectedProject !== null}
+        onClose={() => setSelectedProject(null)}
+        title={selectedProject?.title ?? ""}
+        wide
+      >
+        {selectedProject && (() => {
+          const coverImageUrl = resolveAssetUrl(selectedProject.coverImageUrl);
+          return (
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProject.category && (
+                  <span className="font-mono text-xs font-medium tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
+                    {selectedProject.category}
+                  </span>
+                )}
+                <StatusBadge status={selectedProject.status} />
+                {selectedProject.featured && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-500/30 ring-inset dark:text-amber-300">
+                    <Star className="h-3 w-3 fill-current" /> Featured
+                  </span>
+                )}
+              </div>
+
+              {coverImageUrl && (
+                <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
+                  <img
+                    src={coverImageUrl}
+                    alt={`${selectedProject.title} preview`}
+                    className="aspect-video max-h-72 w-full object-cover"
+                  />
+                </div>
+              )}
+
+              <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-700 sm:text-base dark:text-zinc-300">
+                {selectedProject.description}
+              </p>
+
+              {selectedProject.technologies.length > 0 && (
+                <div className="border-t border-zinc-100 pt-4 dark:border-zinc-800">
+                  <h4 className="mb-2.5 text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+                    Tech Stack
+                  </h4>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
+                    {selectedProject.technologies.map((tech) => (
+                      <li key={tech}>{tech}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          );
+        })()}
+      </Modal>
     </section>
   );
 }
