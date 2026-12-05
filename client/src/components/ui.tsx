@@ -43,18 +43,31 @@ const statusStyles: Record<ProjectStatus, string> = {
   Planned: "bg-sky-500/10 text-sky-700 ring-sky-500/30 dark:text-sky-300",
 };
 
+const overlayStatusStyles: Record<ProjectStatus, string> = {
+  Completed: "bg-zinc-950/80 text-emerald-300 ring-white/10 backdrop-blur",
+  "In Progress": "bg-zinc-950/80 text-amber-300 ring-white/10 backdrop-blur",
+  Planned: "bg-zinc-950/80 text-sky-300 ring-white/10 backdrop-blur",
+};
+
 const statusDot: Record<ProjectStatus, string> = {
   Completed: "bg-emerald-500",
   "In Progress": "bg-amber-500 animate-pulse-dot",
   Planned: "bg-sky-500",
 };
 
-export function StatusBadge({ status }: { status: ProjectStatus }) {
+export function StatusBadge({
+  status,
+  variant = "default",
+}: {
+  status: ProjectStatus;
+  variant?: "default" | "overlay";
+}) {
+  const styles = variant === "overlay" ? overlayStatusStyles : statusStyles;
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset",
-        statusStyles[status],
+        styles[status],
       )}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", statusDot[status])} />

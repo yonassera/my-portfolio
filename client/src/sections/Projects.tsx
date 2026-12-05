@@ -104,7 +104,7 @@ function ProjectCard({
           </div>
         )}
         <div className="absolute top-3 left-3 flex gap-2">
-          <StatusBadge status={project.status} />
+          <StatusBadge status={project.status} variant="overlay" />
         </div>
         {project.featured && (
           <div className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-zinc-950/80 px-2.5 py-1 text-[11px] font-semibold text-amber-300 backdrop-blur">
