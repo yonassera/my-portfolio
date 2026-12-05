@@ -25,6 +25,15 @@ async function deduplicateSkills() {
 export async function seedIfEmpty() {
   const profile = await Profile.getSingleton();
 
+  // Backfill `images` array on existing Project documents in MongoDB Atlas
+  const migratedProjects = await Project.updateMany(
+    { images: { $exists: false } },
+    { $set: { images: [] } }
+  );
+  if (migratedProjects.modifiedCount > 0) {
+    console.log(`Migrated ${migratedProjects.modifiedCount} project(s) with images array.`);
+  }
+
   if ((await Project.countDocuments()) === 0) {
     const defaultProject = {
       title: 'Portfolio Website',

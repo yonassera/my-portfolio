@@ -38,6 +38,7 @@ export interface Project {
   category: string;
   status: "Completed" | "In Progress" | "Planned";
   coverImageUrl: string;
+  images: string[];
   technologies: string[];
   githubUrl: string;
   demoUrl: string;

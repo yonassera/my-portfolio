@@ -11,6 +11,7 @@ const projectSchema = new mongoose.Schema(
       default: 'In Progress',
     },
     coverImageUrl: { type: String, default: '' },
+    images: { type: [String], default: [] },
     technologies: { type: [String], default: [] },
     githubUrl: { type: String, default: '' },
     demoUrl: { type: String, default: '' },

@@ -67,6 +67,11 @@ export const projectSchema = z.object({
     .enum(["Completed", "In Progress", "Planned"])
     .default("In Progress"),
   coverImageUrl: urlOrPath.optional().default(""),
+  images: z
+    .array(urlOrPath)
+    .max(20)
+    .default([])
+    .transform((arr) => arr.filter(Boolean)),
   technologies: z.array(z.string().trim().min(1).max(40)).max(30).default([]),
   githubUrl: urlOrPath.optional().default(""),
   demoUrl: urlOrPath.optional().default(""),

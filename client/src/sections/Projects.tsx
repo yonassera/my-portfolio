@@ -124,7 +124,45 @@ export default function Projects() {
   const [filter, setFilter] = useState<Filter>("All");
   const [hasOverflow, setHasOverflow] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
+
+  const galleryImages = useMemo(() => {
+    if (!selectedProject) return [];
+    const raw = [
+      selectedProject.coverImageUrl,
+      ...(selectedProject.images ?? []),
+    ].filter(Boolean);
+    const seen = new Set<string>();
+    const resolved: string[] = [];
+    for (const item of raw) {
+      const url = resolveAssetUrl(item);
+      if (url && !seen.has(url)) {
+        seen.add(url);
+        resolved.push(url);
+      }
+    }
+    return resolved;
+  }, [selectedProject]);
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [selectedProject]);
+
+  useEffect(() => {
+    if (!selectedProject || galleryImages.length <= 1) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setActiveImageIndex(
+          (prev) => (prev - 1 + galleryImages.length) % galleryImages.length,
+        );
+      } else if (e.key === "ArrowRight") {
+        setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedProject, galleryImages.length]);
 
   // Build dynamic category filters from actual data
   const categories = useMemo(() => {
@@ -248,9 +286,7 @@ export default function Projects() {
         title={selectedProject?.title ?? ""}
         wide
       >
-        {selectedProject && (() => {
-          const coverImageUrl = resolveAssetUrl(selectedProject.coverImageUrl);
-          return (
+        {selectedProject && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center gap-2">
                 {selectedProject.category && (
@@ -266,13 +302,66 @@ export default function Projects() {
                 )}
               </div>
 
-              {coverImageUrl && (
-                <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
-                  <img
-                    src={coverImageUrl}
-                    alt={`${selectedProject.title} preview`}
-                    className="aspect-video max-h-72 w-full object-cover"
-                  />
+              {galleryImages.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+                    <img
+                      src={galleryImages[activeImageIndex] ?? galleryImages[0]}
+                      alt={`${selectedProject.title} preview ${activeImageIndex + 1}`}
+                      className="aspect-video max-h-80 w-full object-cover"
+                    />
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImageIndex(
+                              (prev) =>
+                                (prev - 1 + galleryImages.length) %
+                                galleryImages.length,
+                            )
+                          }
+                          aria-label="Previous image"
+                          className="absolute top-1/2 left-2.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/65 text-white backdrop-blur-sm transition hover:bg-zinc-950/85 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+                        >
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveImageIndex(
+                              (prev) => (prev + 1) % galleryImages.length,
+                            )
+                          }
+                          aria-label="Next image"
+                          className="absolute top-1/2 right-2.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-zinc-950/65 text-white backdrop-blur-sm transition hover:bg-zinc-950/85 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
+                        >
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                        <div className="absolute right-3 bottom-2.5 rounded-full bg-zinc-950/70 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-sm">
+                          {activeImageIndex + 1} / {galleryImages.length}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  {galleryImages.length > 1 && (
+                    <div className="flex items-center justify-center gap-1.5">
+                      {galleryImages.map((url, idx) => (
+                        <button
+                          key={url}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          aria-label={`View image ${idx + 1}`}
+                          className={cn(
+                            "h-2 rounded-full transition-all",
+                            idx === activeImageIndex
+                              ? "w-5 bg-zinc-900 dark:bg-amber-400"
+                              : "w-2 bg-zinc-300 hover:bg-zinc-400 dark:bg-zinc-700 dark:hover:bg-zinc-600",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -293,8 +382,7 @@ export default function Projects() {
                 </div>
               )}
             </div>
-          );
-        })()}
+        )}
       </Modal>
     </section>
   );

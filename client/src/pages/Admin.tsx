@@ -23,6 +23,7 @@ import {
   Trash2,
   Upload,
   User,
+  X,
 } from "lucide-react";
 import {
   BrandText,
@@ -114,13 +115,16 @@ function ProjectForm({
     githubUrl: initial?.githubUrl ?? "",
     demoUrl: initial?.demoUrl ?? "",
     coverImageUrl: initial?.coverImageUrl ?? "",
+    images: initial?.images ?? [],
     category: initial?.category ?? "Web App",
     status: (initial?.status ?? "In Progress") as Project["status"],
     featured: initial?.featured ?? false,
   });
+  const [newImageUrl, setNewImageUrl] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadingGallery, setUploadingGallery] = useState(false);
 
   const set =
     (k: keyof typeof form) =>
@@ -152,6 +156,53 @@ function ProjectForm({
       setUploading(false);
       e.target.value = "";
     }
+  };
+
+  const onGalleryFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.images;
+      return next;
+    });
+    setUploadingGallery(true);
+    try {
+      const uploaded: string[] = [];
+      for (const file of files) {
+        const { url } = await api.uploadImage(file);
+        uploaded.push(url);
+      }
+      setForm((f) => ({
+        ...f,
+        images: [...f.images, ...uploaded].slice(0, 20),
+      }));
+    } catch (err) {
+      setErrors((prev) => ({
+        ...prev,
+        images: err instanceof Error ? err.message : "Upload failed",
+      }));
+    } finally {
+      setUploadingGallery(false);
+      e.target.value = "";
+    }
+  };
+
+  const addGalleryUrl = () => {
+    const url = newImageUrl.trim();
+    if (!url) return;
+    setForm((f) => ({
+      ...f,
+      images: f.images.includes(url) ? f.images : [...f.images, url].slice(0, 20),
+    }));
+    setNewImageUrl("");
+  };
+
+  const removeGalleryImage = (idx: number) => {
+    setForm((f) => ({
+      ...f,
+      images: f.images.filter((_, i) => i !== idx),
+    }));
   };
 
   const save = async () => {
@@ -274,6 +325,68 @@ function ProjectForm({
             alt=""
             className="mt-2 h-28 w-full rounded-lg border object-cover dark:border-zinc-700"
           />
+        )}
+      </Field>
+      <Field label="Additional preview images (optional)" error={errors.images}>
+        <div className="flex gap-3">
+          <input
+            className={cn(inputCls, "font-mono text-xs")}
+            value={newImageUrl}
+            onChange={(e) => setNewImageUrl(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addGalleryUrl();
+              }
+            }}
+            placeholder="https://… paste URL and click Add"
+          />
+          <button
+            type="button"
+            onClick={addGalleryUrl}
+            className="shrink-0 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            Add
+          </button>
+          <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            {uploadingGallery ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <ImagePlus className="h-4 w-4" />
+            )}{" "}
+            Upload
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={onGalleryFiles}
+            />
+          </label>
+        </div>
+        {form.images.length > 0 && (
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {form.images.map((url, idx) => (
+              <div
+                key={`${url}-${idx}`}
+                className="group relative overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700"
+              >
+                <img
+                  src={resolveAssetUrl(url)}
+                  alt={`Preview ${idx + 1}`}
+                  className="h-20 w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeGalleryImage(idx)}
+                  aria-label="Remove image"
+                  className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-zinc-950/75 text-white opacity-90 transition hover:bg-red-600 sm:opacity-0 sm:group-hover:opacity-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </Field>
       <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-zinc-700 dark:text-zinc-300">
@@ -1262,6 +1375,11 @@ export default function Admin() {
                         <span className="font-mono text-[11px] text-zinc-400">
                           {p.category}
                         </span>
+                        {(p.images?.length ?? 0) > 0 && (
+                          <span className="font-mono text-[11px] text-zinc-400">
+                            +{p.images.length} image{p.images.length === 1 ? "" : "s"}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-1 line-clamp-2 text-sm text-zinc-500">
                         {p.description}
