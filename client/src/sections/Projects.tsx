@@ -17,6 +17,57 @@ import type { Project } from "../lib/types";
 const FILTERS = ["All", "Featured"] as const;
 type Filter = (typeof FILTERS)[number] | string;
 
+function ProjectActionLinks({
+  project,
+  githubLabel = "Code",
+  stopPropagation = false,
+  className,
+}: {
+  project: Project;
+  githubLabel?: string;
+  stopPropagation?: boolean;
+  className?: string;
+}) {
+  const handleLinkClick = stopPropagation
+    ? (e: React.MouseEvent) => e.stopPropagation()
+    : undefined;
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      {project.githubUrl ? (
+        <a
+          href={normalizeExternalUrl(project.githubUrl, "github")}
+          target="_blank"
+          rel="noreferrer"
+          onClick={handleLinkClick}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-[13px] font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+        >
+          <GithubIcon className="h-4 w-4" /> {githubLabel}
+        </a>
+      ) : (
+        <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
+          No repo
+        </span>
+      )}
+      {project.demoUrl ? (
+        <a
+          href={normalizeExternalUrl(project.demoUrl)}
+          target="_blank"
+          rel="noreferrer"
+          onClick={handleLinkClick}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
+        >
+          Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
+        </a>
+      ) : (
+        <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
+          No live demo
+        </span>
+      )}
+    </div>
+  );
+}
+
 function ProjectCard({
   project,
   onPreview,
@@ -82,38 +133,11 @@ function ProjectCard({
             </span>
           )}
         </div>
-        <div className="mt-4 flex items-center gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
-          {project.githubUrl ? (
-            <a
-              href={normalizeExternalUrl(project.githubUrl, "github")}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-[13px] font-semibold text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              <GithubIcon className="h-4 w-4" /> Code
-            </a>
-          ) : (
-            <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
-              No repo
-            </span>
-          )}
-          {project.demoUrl ? (
-            <a
-              href={normalizeExternalUrl(project.demoUrl)}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-zinc-700 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
-            >
-              Live Demo <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ) : (
-            <span className="inline-flex flex-1 items-center justify-center rounded-lg bg-zinc-100 px-3 py-2 text-[13px] font-medium text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
-              No live demo
-            </span>
-          )}
-        </div>
+        <ProjectActionLinks
+          project={project}
+          stopPropagation
+          className="mt-4 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+        />
       </div>
     </article>
   );
@@ -304,11 +328,11 @@ export default function Projects() {
 
               {galleryImages.length > 0 && (
                 <div className="space-y-2.5">
-                  <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+                  <div className="relative flex aspect-[16/10] max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950">
                     <img
                       src={galleryImages[activeImageIndex] ?? galleryImages[0]}
                       alt={`${selectedProject.title} preview ${activeImageIndex + 1}`}
-                      className="aspect-video max-h-80 w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                     {galleryImages.length > 1 && (
                       <>
@@ -381,6 +405,12 @@ export default function Projects() {
                   </ul>
                 </div>
               )}
+
+              <ProjectActionLinks
+                project={selectedProject}
+                githubLabel="GitHub"
+                className="gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+              />
             </div>
         )}
       </Modal>
