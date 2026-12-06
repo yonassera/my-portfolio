@@ -87,32 +87,32 @@ export default function Hero() {
               </p>
             )}
 
-            <div className="animate-fade-up stagger-4 mt-8 flex flex-wrap gap-3">
+            <div className="animate-fade-up stagger-4 mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <button
                 onClick={() => scrollTo("projects")}
-                className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 active:scale-[0.98] dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-700 active:scale-[0.98] sm:w-auto dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
               >
                 View My Projects <ArrowRight className="h-4 w-4" />
               </button>
-              
+
               {cvUrl && (
-                <>
+                <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
                   <a
                     href={cvUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-semibold text-amber-600 transition hover:bg-amber-500/20 active:scale-[0.98] dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-amber-500/20"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm font-semibold text-amber-600 transition hover:bg-amber-500/20 active:scale-[0.98] sm:px-5 dark:border-amber-500/30 dark:text-amber-400 dark:hover:bg-amber-500/20"
                   >
                     <Eye className="h-4 w-4" /> Preview CV
                   </a>
                   <a
                     href={cvUrl}
                     download
-                    className="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.98] dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.98] sm:px-5 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
                   >
                     <Download className="h-4 w-4" /> Download CV
                   </a>
-                </>
+                </div>
               )}
             </div>
 
