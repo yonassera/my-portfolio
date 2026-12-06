@@ -119,18 +119,18 @@ export default function Contact() {
           description={profile?.contactDescription}
         />
 
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           {/* channels */}
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             {telegramHref && (
               <a
                 href={telegramHref}
                 target="_blank"
                 rel="noreferrer"
-                className="reveal group block rounded-xl border border-amber-500/30 bg-white p-5 transition hover:-translate-y-0.5 hover:border-amber-500/60 hover:shadow-md dark:border-amber-500/25 dark:bg-zinc-900 dark:hover:border-amber-500/50"
+                className="reveal group block w-full min-w-0 rounded-xl border border-amber-500/30 bg-white p-5 transition hover:-translate-y-0.5 hover:border-amber-500/60 hover:shadow-md dark:border-amber-500/25 dark:bg-zinc-900 dark:hover:border-amber-500/50"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
+                <div className="flex min-w-0 items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="font-mono text-[11px] font-medium tracking-widest text-amber-600 uppercase dark:text-amber-400">
                       Fastest reply
                     </p>
@@ -148,11 +148,11 @@ export default function Contact() {
               </a>
             )}
             {profile?.socials.email && (
-              <div className="reveal rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-                <div className="flex items-center justify-between gap-3">
+              <div className="reveal w-full min-w-0 rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="flex min-w-0 items-center justify-between gap-3">
                   <a
                     href={`mailto:${profile.socials.email}`}
-                    className="group flex min-w-0 items-center gap-4"
+                    className="group flex min-w-0 flex-1 items-center gap-3 sm:gap-4"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-amber-400">
                       <Mail className="h-[18px] w-[18px]" />
@@ -182,16 +182,16 @@ export default function Contact() {
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="reveal group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-amber-500/30 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+                className="reveal group flex w-full min-w-0 items-center gap-4 rounded-xl border border-zinc-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-amber-500/30 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-amber-400">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 transition group-hover:bg-amber-500/15 group-hover:text-amber-600 dark:bg-zinc-800 dark:text-zinc-300 dark:group-hover:text-amber-400">
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
-                <span>
+                <span className="min-w-0">
                   <span className="block text-[11px] font-medium tracking-widest text-zinc-400 uppercase">
                     {label}
                   </span>
-                  <span className="block text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                  <span className="block truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     {value}
                   </span>
                 </span>
@@ -203,7 +203,7 @@ export default function Contact() {
           <form
             onSubmit={onSubmit}
             noValidate
-            className="reveal rounded-xl border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900"
+            className="reveal w-full min-w-0 rounded-xl border border-zinc-200 bg-white p-5 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900"
           >
             {status === "sent" ? (
               <div className="flex h-full min-h-72 flex-col items-center justify-center py-10 text-center">
@@ -224,7 +224,7 @@ export default function Contact() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Name" error={errors.name}>
                     <input
                       className={cn(inputCls, errors.name && "border-red-400")}

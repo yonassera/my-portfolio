@@ -43,7 +43,7 @@ export default function Portfolio() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="min-h-screen overflow-x-clip bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
       <Navbar />
       <main>
         <Hero />

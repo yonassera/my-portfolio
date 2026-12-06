@@ -50,13 +50,13 @@ export default function Skills() {
         ) : categories.length === 0 ? (
           <EmptyState title="Skills haven't been added yet." />
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((cat, i) => {
               const Icon = CATEGORY_ICONS[cat] ?? Braces;
               return (
                 <div
                   key={cat}
-                  className="reveal rounded-xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/40"
+                  className="reveal min-w-0 rounded-xl border border-zinc-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-md hover:shadow-zinc-200/60 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:shadow-black/40"
                   style={{ transitionDelay: `${(i % 3) * 40}ms` }}
                 >
                   <div className="flex items-center gap-3">

@@ -285,7 +285,7 @@ export default function Projects() {
             )}
             <div
               ref={trackRef}
-              className="reveal flex flex-1 snap-x snap-mandatory gap-5 overflow-x-auto pt-1 pb-4 no-scrollbar"
+              className="reveal flex min-w-0 flex-1 snap-x snap-mandatory gap-5 overflow-x-auto pt-1 pb-4 no-scrollbar"
             >
               {filtered.map((p) => (
                 <ProjectCard key={p._id} project={p} onPreview={setSelectedProject} />
